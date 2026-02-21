@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Periodic Table - First 20 Elements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #app {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 8px;
+            border-radius: 50px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #666;
+        }
+
+        .nav-tab.active {
+            background: #6200ee;
+            color: white;
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        /* Periodic Table Grid */
+        .periodic-table {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+            margin-left: 0;
+        }
+
+        .group-label {
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #666;
+            padding: 4px;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .element-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            padding: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .element-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .element-cell.empty {
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .element-cell.empty:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .element-symbol {
+            font-size: clamp(12px, 3vw, 18px);
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .element-number {
+            font-size: clamp(8px, 2vw, 11px);
+            color: white;
+            opacity: 0.9;
+        }
+
+        /* Element Categories Colors */
+        .nonmetal { background: #FFB74D; }
+        .noble-gas { background: #4FC3F7; }
+        .alkali-metal { background: #81C784; }
+        .alkaline-earth { background: #FF8A80; }
+        .metalloid { background: #BA68C8; }
+        .halogen { background: #FFD54F; }
+        .post-transition { background: #A1887F; }
+
+        /* Quiz Button */
+        .quiz-button {
+            background: #6200ee;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 24px;
+            transition: background 0.3s;
+            box-shadow: 0 4px 12px rgba(98, 0, 238, 0.3);
+        }
+
+        .quiz-button:hover {
+            background: #7c3aed;
+        }
+
+        /* Info Card */
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .info-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Element Detail View */
+        .element-detail {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .detail-header {
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .detail-symbol {
+            font-size: 72px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+        }
+
+        .detail-name {
+            font-size: 32px;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .detail-category-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 50px;
+            display: inline-block;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .detail-content {
+            padding: 24px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .detail-section:last-child {
+            border-bottom: none;
+        }
+
+        .detail-section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-section-title::before {
+            content: "•";
+            color: #6200ee;
+            font-size: 24px;
+        }
+
+        .detail-section-content {
+            color: #444;
+            line-height: 1.8;
+        }
+
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .property-item {
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .property-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .property-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: #6200ee;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 8px;
+        }
+
+        .back-button:hover {
+            text-decoration: underline;
+        }
+
+        .practice-button {
+            background: #6200ee;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .practice-button:hover {
+            background: #7c3aed;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .quiz-header {
+            margin-bottom: 24px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6200ee;
+            transition: width 0.3s;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-count {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #6200ee;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .question-card {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .option:hover:not(:disabled) {
+            border-color: #6200ee;
+            background: #f0e6ff;
+        }
+
+        .option.selected {
+            border-color: #6200ee;
+            background: #f0e6ff;
+            color: #6200ee;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background: #e8f5e8;
+            color: #4caf50;
+        }
+
+        .option.wrong {
+            border-color: #f44336;
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .option:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.prev {
+            background: white;
+            color: #6200ee;
+            border: 2px solid #6200ee;
+        }
+
+        .nav-btn.next {
+            background: #6200ee;
+            color: white;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .nav-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .question-palette {
+            margin-top: 24px;
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .palette-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .palette-item {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .palette-item.current {
+            border-color: #6200ee;
+            color: #6200ee;
+            font-weight: bold;
+        }
+
+        .palette-item.answered {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #4caf50;
+        }
+
+        .palette-item:hover {
+            transform: scale(1.05);
+        }
+
+        /* Quiz Result Styles */
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 75px;
+            border: 4px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .score-text {
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .result-message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .percentage {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: 2px solid #6200ee;
+            border-radius: 8px;
+            background: white;
+            color: #6200ee;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #6200ee;
+            color: white;
+        }
+
+        .review-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .review-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .review-item {
+            border-bottom: 1px solid #eee;
+            padding: 16px 0;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .review-question {
+            font-size: 16px;
+            color: #333;
+            flex: 1;
+        }
+
+        .review-answers {
+            margin-left: 32px;
+        }
+
+        .your-answer {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .correct-answer {
+            font-size: 14px;
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .legend {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .element-symbol {
+                font-size: 12px;
+            }
+            
+            .element-number {
+                font-size: 8px;
+            }
+            
+            .quiz-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .property-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <div class="header">
+            <h1>Periodic Table</h1>
+            <p>First 20 Elements</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showHome()">Home</button>
+            <button class="nav-tab" onclick="showQuiz()">Quiz</button>
+        </div>
+
+        <!-- Home View -->
+        <div id="homeView">
+            <!-- Periodic Table Grid -->
+            <div class="periodic-table" id="periodicTable"></div>
+
+            <!-- Quiz Button -->
+            <button class="quiz-button" onclick="showQuiz()">
+                <span>📝</span>
+                <span>Take a Quiz</span>
+            </button>
+
+            <!-- Info Card -->
+            <div class="info-card">
+                <h3>About the Periodic Table</h3>
+                <p>The periodic table organizes elements by their atomic number, electron configuration, and recurring chemical properties. Elements are arranged in rows called periods and columns called groups.</p>
+                <div class="legend" id="legend"></div>
+            </div>
+        </div>
+
+        <!-- Element Detail View -->
+        <div id="elementDetailView" class="hidden"></div>
+
+        <!-- Quiz View -->
+        <div id="quizView" class="hidden"></div>
+
+        <!-- Quiz Result View -->
+        <div id="quizResultView" class="hidden"></div>
+    </div>
+
+    <script>
+        // Element Data with more detailed information
+        const elements = [
+            { 
+                id: 1, 
+                symbol: 'H', 
+                name: 'Hydrogen', 
+                atomicNumber: 1, 
+                atomicMass: '1.008', 
+                period: 1, 
+                group: 1, 
+                category: 'Nonmetal', 
+                electronConfiguration: '1s¹',
+                discovery: {
+                    discoverer: 'Henry Cavendish',
+                    year: 1766,
+                    country: 'England',
+                    story: 'Henry Cavendish was the first to distinguish hydrogen from other gases. He collected the gas produced when metals react with acids and called it "inflammable air".'
+                },
+                history: 'The name "hydrogen" comes from the Greek words "hydro" (water) and "genes" (forming), meaning "water-former". Antoine Lavoisier gave it this name in 1783 after realizing it produces water when burned.',
+                laboratoryPreparation: 'Can be prepared by reacting metals like zinc with hydrochloric acid: Zn + 2HCl → ZnCl₂ + H₂. Also produced commercially by steam reforming of methane.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Colorless',
+                    odor: 'Odorless',
+                    density: '0.08988 g/L (lightest element)',
+                    meltingPoint: '-259.16°C',
+                    boilingPoint: '-252.879°C',
+                    solubility: 'Slightly soluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Highly reactive, forms compounds with most elements',
+                    oxidationStates: '-1, 0, +1',
+                    electronegativity: '2.20',
+                    ionizationEnergy: '1312 kJ/mol',
+                    commonCompounds: 'Water (H₂O), hydrogen peroxide (H₂O₂), methane (CH₄), ammonia (NH₃)'
+                },
+                uses: '• Ammonia production (Haber process)\n• Rocket fuel\n• Fuel cells\n• Hydrogenation of oils\n• Cooling in electrical generators\n• Production of hydrochloric acid',
+                isotopes: 'Protium (¹H - 99.98%), Deuterium (²H - 0.02%), Tritium (³H - trace, radioactive)',
+                funFact: 'Hydrogen is the most abundant element in the universe, making up about 75% of all normal matter. The Sun fuses about 600 million tons of hydrogen into helium every second!'
+            },
+            { 
+                id: 2, 
+                symbol: 'He', 
+                name: 'Helium', 
+                atomicNumber: 2, 
+                atomicMass: '4.0026', 
+                period: 1, 
+                group: 18, 
+                category: 'Noble Gas', 
+                electronConfiguration: '1s²',
+                discovery: {
+                    discoverer: 'Pierre Janssen and Norman Lockyer',
+                    year: 1868,
+                    country: 'France/England',
+                    story: 'First detected during a solar eclipse as a bright yellow line in the sun\'s spectrum. Named after Helios, the Greek god of the sun.'
+                },
+                history: 'Was thought to exist only on the sun until 1895 when William Ramsay discovered it on Earth in the mineral cleveite. Later found in natural gas deposits.',
+                laboratoryPreparation: 'Obtained commercially from natural gas deposits through fractional distillation. Not typically prepared in laboratory due to scarcity.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Colorless',
+                    odor: 'Odorless',
+                    density: '0.1786 g/L',
+                    meltingPoint: '-272.2°C (at 25 atm)',
+                    boilingPoint: '-268.93°C',
+                    solubility: 'Very low solubility in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Completely inert - no known stable compounds',
+                    oxidationStates: '0',
+                    electronegativity: 'No value',
+                    ionizationEnergy: '2372.3 kJ/mol',
+                    commonCompounds: 'None - does not form compounds under normal conditions'
+                },
+                uses: '• Filling balloons and airships\n• Cooling agent for MRI magnets\n• Protective gas in welding\n• Leak detection\n• Deep-sea diving breathing mixtures\n• Rocket fuel pressurization',
+                isotopes: 'Helium-4 (99.99986%), Helium-3 (0.00014%)',
+                funFact: 'Helium is the only element that cannot be solidified by cooling at normal pressure - it requires pressure as well. It remains liquid down to absolute zero!'
+            },
+            { 
+                id: 3, 
+                symbol: 'Li', 
+                name: 'Lithium', 
+                atomicNumber: 3, 
+                atomicMass: '6.94', 
+                period: 2, 
+                group: 1, 
+                category: 'Alkali Metal', 
+                electronConfiguration: '[He] 2s¹',
+                discovery: {
+                    discoverer: 'Johan August Arfwedson',
+                    year: 1817,
+                    country: 'Sweden',
+                    story: 'Discovered in the mineral petalite. The name comes from "lithos" (Greek for stone) because it was found in mineral matter rather than plant material.'
+                },
+                history: 'First isolated in pure form by William Thomas Brande and Sir Humphry Davy through electrolysis of lithium oxide in 1821.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of a molten mixture of lithium chloride and potassium chloride.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Silvery-white',
+                    odor: 'Odorless',
+                    density: '0.534 g/cm³ (lightest metal)',
+                    meltingPoint: '180.5°C',
+                    boilingPoint: '1342°C',
+                    solubility: 'Reacts with water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Very reactive, reacts with water to form lithium hydroxide and hydrogen',
+                    oxidationStates: '+1',
+                    electronegativity: '0.98',
+                    ionizationEnergy: '520.2 kJ/mol',
+                    commonCompounds: 'Lithium carbonate (Li₂CO₃), lithium hydroxide (LiOH), lithium chloride (LiCl)'
+                },
+                uses: '• Rechargeable batteries for electronics and electric vehicles\n• Mood-stabilizing drugs (bipolar disorder)\n• Heat-resistant glass and ceramics\n• Lubricating greases\n• Rocket propellant\n• Dehumidifiers',
+                isotopes: 'Lithium-6 (7.5%), Lithium-7 (92.5%)',
+                funFact: 'Lithium is the lightest metal and the least dense solid element. It can float on water, but reacts with it!'
+            },
+            { 
+                id: 4, 
+                symbol: 'Be', 
+                name: 'Beryllium', 
+                atomicNumber: 4, 
+                atomicMass: '9.0122', 
+                period: 2, 
+                group: 2, 
+                category: 'Alkaline Earth Metal', 
+                electronConfiguration: '[He] 2s²',
+                discovery: {
+                    discoverer: 'Louis Nicolas Vauquelin',
+                    year: 1798,
+                    country: 'France',
+                    story: 'Discovered as the oxide in beryl and emeralds. Originally called "glucinum" because of the sweet taste of its compounds.'
+                },
+                history: 'First isolated independently by Friedrich Wöhler and Antoine Bussy in 1828 by reacting potassium with beryllium chloride.',
+                laboratoryPreparation: 'Produced by reducing beryllium fluoride with magnesium metal or through electrolysis of molten beryllium chloride.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Steel-gray',
+                    odor: 'Odorless',
+                    density: '1.85 g/cm³',
+                    meltingPoint: '1287°C',
+                    boilingPoint: '2471°C',
+                    solubility: 'Insoluble in water, soluble in acids'
+                },
+                chemicalProperties: {
+                    reactivity: 'Forms a protective oxide layer, reacts with acids',
+                    oxidationStates: '+2',
+                    electronegativity: '1.57',
+                    ionizationEnergy: '899.5 kJ/mol',
+                    commonCompounds: 'Beryllium oxide (BeO), beryllium chloride (BeCl₂), beryllium copper alloy'
+                },
+                uses: '• Aerospace materials (lightweight and stiff)\n• X-ray tube windows (transparent to X-rays)\n• Nuclear reactors (neutron moderator)\n• Precision instruments\n• High-speed aircraft brakes\n• Satellite structures',
+                isotopes: 'Beryllium-9 (100%)',
+                funFact: 'Beryllium is transparent to X-rays, making it perfect for X-ray tube windows. It is also one of the lightest structural metals.'
+            },
+            { 
+                id: 5, 
+                symbol: 'B', 
+                name: 'Boron', 
+                atomicNumber: 5, 
+                atomicMass: '10.81', 
+                period: 2, 
+                group: 13, 
+                category: 'Metalloid', 
+                electronConfiguration: '[He] 2s² 2p¹',
+                discovery: {
+                    discoverer: 'Joseph Louis Gay-Lussac and Louis Jacques Thénard',
+                    year: 1808,
+                    country: 'France',
+                    story: 'Discovered by heating boric acid with potassium. Sir Humphry Davy also independently discovered it the same year.'
+                },
+                history: 'The name comes from the mineral borax. Pure crystalline boron was not produced until 1909 by Ezekiel Weintraub.',
+                laboratoryPreparation: 'Prepared by reducing boron trioxide with magnesium powder or through electrolysis of fused borates.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Black (crystalline) or brown (amorphous)',
+                    odor: 'Odorless',
+                    density: '2.34 g/cm³',
+                    meltingPoint: '2076°C',
+                    boilingPoint: '3927°C',
+                    solubility: 'Insoluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Forms borides with metals, combines with nitrogen at high temperatures',
+                    oxidationStates: '+3',
+                    electronegativity: '2.04',
+                    ionizationEnergy: '800.6 kJ/mol',
+                    commonCompounds: 'Boric acid (H₃BO₃), borax (Na₂B₄O₇·10H₂O), boron nitride (BN)'
+                },
+                uses: '• Borosilicate glass (Pyrex)\n• Ceramics and enamels\n• Detergents and bleaches\n• Semiconductors\n• Neutron capture therapy for cancer\n• Flame retardants',
+                isotopes: 'Boron-10 (19.9%), Boron-11 (80.1%)',
+                funFact: 'Boron is essential for plant growth, but toxic to animals in large amounts. Boron-10 is excellent at absorbing neutrons, used in nuclear reactors.'
+            },
+            { 
+                id: 6, 
+                symbol: 'C', 
+                name: 'Carbon', 
+                atomicNumber: 6, 
+                atomicMass: '12.011', 
+                period: 2, 
+                group: 14, 
+                category: 'Nonmetal', 
+                electronConfiguration: '[He] 2s² 2p²',
+                discovery: {
+                    discoverer: 'Ancient (prehistoric)',
+                    year: 'Ancient times',
+                    country: 'Multiple civilizations',
+                    story: 'Known since ancient times in forms of charcoal, soot, and diamond. Recognized as an element by Antoine Lavoisier in 1789.'
+                },
+                history: 'The name comes from Latin "carbo" meaning charcoal. Allotropy discovered when diamonds were shown to be pure carbon in 1772.',
+                laboratoryPreparation: 'Obtained from natural sources. Graphite mined, diamonds formed under high pressure, fullerenes produced by laser ablation.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Black (graphite), transparent (diamond)',
+                    odor: 'Odorless',
+                    density: '2.26 g/cm³ (graphite), 3.51 g/cm³ (diamond)',
+                    meltingPoint: 'Sublimes at 3642°C',
+                    boilingPoint: '3642°C (sublimes)',
+                    solubility: 'Insoluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Forms millions of organic compounds, combines with oxygen to form CO and CO₂',
+                    oxidationStates: '-4, -3, -2, -1, 0, +1, +2, +3, +4',
+                    electronegativity: '2.55',
+                    ionizationEnergy: '1086.5 kJ/mol',
+                    commonCompounds: 'Carbon dioxide (CO₂), methane (CH₄), calcium carbonate (CaCO₃), glucose (C₆H₁₂O₆)'
+                },
+                uses: '• Fuels (coal, oil, natural gas)\n• Steel production\n• Diamonds for jewelry and cutting tools\n• Graphite for pencils and lubricants\n• Carbon fiber for composites\n• Water filtration (activated carbon)',
+                isotopes: 'Carbon-12 (98.9%), Carbon-13 (1.1%), Carbon-14 (trace, radioactive)',
+                funFact: 'Carbon is the basis for all known life. It forms more compounds than all other elements combined (over 10 million known compounds)!'
+            },
+            { 
+                id: 7, 
+                symbol: 'N', 
+                name: 'Nitrogen', 
+                atomicNumber: 7, 
+                atomicMass: '14.007', 
+                period: 2, 
+                group: 15, 
+                category: 'Nonmetal', 
+                electronConfiguration: '[He] 2s² 2p³',
+                discovery: {
+                    discoverer: 'Daniel Rutherford',
+                    year: 1772,
+                    country: 'Scotland',
+                    story: 'Rutherford removed oxygen from air and found the remaining gas did not support combustion. Called it "noxious air" or "phlogisticated air".'
+                },
+                history: 'Antoine Lavoisier named it "azote" meaning "without life". The name nitrogen comes from "nitre" (saltpeter) and "gen" (forming).',
+                laboratoryPreparation: 'Prepared by heating a mixture of ammonium chloride and sodium nitrite, or by fractional distillation of liquid air.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Colorless',
+                    odor: 'Odorless',
+                    density: '1.251 g/L',
+                    meltingPoint: '-210.0°C',
+                    boilingPoint: '-195.8°C',
+                    solubility: 'Slightly soluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Relatively inert due to triple bond, forms compounds at high temperatures',
+                    oxidationStates: '-3, -2, -1, 0, +1, +2, +3, +4, +5',
+                    electronegativity: '3.04',
+                    ionizationEnergy: '1402.3 kJ/mol',
+                    commonCompounds: 'Ammonia (NH₃), nitric acid (HNO₃), nitrous oxide (N₂O), nitrogen dioxide (NO₂)'
+                },
+                uses: '• Ammonia production (Haber process for fertilizer)\n• Food preservation (inert atmosphere)\n• Liquid nitrogen coolant\n• Explosives manufacturing\n• Stainless steel production\n• Tire inflation',
+                isotopes: 'Nitrogen-14 (99.6%), Nitrogen-15 (0.4%)',
+                funFact: 'Nitrogen makes up about 78% of Earth\'s atmosphere. The nitrogen cycle is essential for life, converting atmospheric N₂ into biologically usable compounds.'
+            },
+            { 
+                id: 8, 
+                symbol: 'O', 
+                name: 'Oxygen', 
+                atomicNumber: 8, 
+                atomicMass: '15.999', 
+                period: 2, 
+                group: 16, 
+                category: 'Nonmetal', 
+                electronConfiguration: '[He] 2s² 2p⁴',
+                discovery: {
+                    discoverer: 'Carl Wilhelm Scheele and Joseph Priestley',
+                    year: 1772-1774,
+                    country: 'Sweden/England',
+                    story: 'Priestley heated mercuric oxide and collected the gas, finding it supported combustion. Scheele had independently discovered it earlier but published later.'
+                },
+                history: 'Antoine Lavoisier named it "oxygen" from Greek "oxys" (acid) and "gen" (forming), mistakenly believing all acids contained oxygen.',
+                laboratoryPreparation: 'Prepared by electrolysis of water, decomposition of hydrogen peroxide, or heating potassium chlorate with manganese dioxide catalyst.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Pale blue (liquid and solid)',
+                    odor: 'Odorless',
+                    density: '1.429 g/L',
+                    meltingPoint: '-218.8°C',
+                    boilingPoint: '-183.0°C',
+                    solubility: 'Slightly soluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Strong oxidizing agent, supports combustion, forms oxides with most elements',
+                    oxidationStates: '-2, -1, 0, +1, +2',
+                    electronegativity: '3.44',
+                    ionizationEnergy: '1313.9 kJ/mol',
+                    commonCompounds: 'Water (H₂O), carbon dioxide (CO₂), ozone (O₃), hydrogen peroxide (H₂O₂)'
+                },
+                uses: '• Medical oxygen therapy\n• Steel production (basic oxygen process)\n• Rocket propellant (oxidizer)\n• Water treatment\n• Bleaching\n• Welding and cutting',
+                isotopes: 'Oxygen-16 (99.76%), Oxygen-17 (0.04%), Oxygen-18 (0.20%)',
+                funFact: 'Oxygen is the third most abundant element in the universe. About 2/3 of the human body mass and 89% of water mass is oxygen.'
+            },
+            { 
+                id: 9, 
+                symbol: 'F', 
+                name: 'Fluorine', 
+                atomicNumber: 9, 
+                atomicMass: '18.998', 
+                period: 2, 
+                group: 17, 
+                category: 'Halogen', 
+                electronConfiguration: '[He] 2s² 2p⁵',
+                discovery: {
+                    discoverer: 'Henri Moissan',
+                    year: 1886,
+                    country: 'France',
+                    story: 'Moissan isolated fluorine by electrolysis of anhydrous hydrogen fluoride containing potassium fluoride. Many earlier attempts resulted in explosions or death.'
+                },
+                history: 'The name comes from Latin "fluere" (to flow) due to its use as a flux. It took 74 years from its prediction to isolation due to its extreme reactivity.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of a mixture of molten potassium fluoride and hydrogen fluoride.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Pale yellow',
+                    odor: 'Pungent, irritating',
+                    density: '1.696 g/L',
+                    meltingPoint: '-219.7°C',
+                    boilingPoint: '-188.1°C',
+                    solubility: 'Reacts violently with water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Most electronegative and reactive element, attacks glass, forms compounds with all elements except helium and neon',
+                    oxidationStates: '-1',
+                    electronegativity: '3.98',
+                    ionizationEnergy: '1681.0 kJ/mol',
+                    commonCompounds: 'Hydrogen fluoride (HF), sodium fluoride (NaF), Teflon (C₂F₄), uranium hexafluoride (UF₆)'
+                },
+                uses: '• Toothpaste (sodium fluoride)\n• Non-stick coatings (Teflon)\n• Refrigerants (Freon)\n• Uranium enrichment (UF₆)\n• Pharmaceuticals\n• Etching glass',
+                isotopes: 'Fluorine-19 (100%)',
+                funFact: 'Fluorine is so reactive that it can form compounds with noble gases like xenon. It reacts with almost everything, including glass and water.'
+            },
+            { 
+                id: 10, 
+                symbol: 'Ne', 
+                name: 'Neon', 
+                atomicNumber: 10, 
+                atomicMass: '20.180', 
+                period: 2, 
+                group: 18, 
+                category: 'Noble Gas', 
+                electronConfiguration: '[He] 2s² 2p⁶',
+                discovery: {
+                    discoverer: 'William Ramsay and Morris Travers',
+                    year: 1898,
+                    country: 'England',
+                    story: 'Discovered by fractionally distilling liquid air and examining the spectra of the residues. Named "neon" from Greek "neos" meaning new.'
+                },
+                history: 'The distinctive red-orange glow of neon in discharge tubes quickly made it popular for advertising signs starting in the 1920s.',
+                laboratoryPreparation: 'Obtained commercially by fractional distillation of liquid air.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Colorless gas, orange-red glow in electric field',
+                    odor: 'Odorless',
+                    density: '0.9002 g/L',
+                    meltingPoint: '-248.6°C',
+                    boilingPoint: '-246.1°C',
+                    solubility: 'Very low solubility in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Completely inert - no known stable compounds',
+                    oxidationStates: '0',
+                    electronegativity: 'No value',
+                    ionizationEnergy: '2080.7 kJ/mol',
+                    commonCompounds: 'None under normal conditions'
+                },
+                uses: '• Neon signs and lighting\n• High-voltage indicators\n• Lightning arrestors\n• Television tubes\n• Helium-neon lasers\n• Cryogenic refrigerant',
+                isotopes: 'Neon-20 (90.5%), Neon-21 (0.27%), Neon-22 (9.23%)',
+                funFact: 'Each noble gas has its own characteristic glow color when electrified: neon gives red-orange, argon gives blue, helium gives yellow-pink.'
+            },
+            { 
+                id: 11, 
+                symbol: 'Na', 
+                name: 'Sodium', 
+                atomicNumber: 11, 
+                atomicMass: '22.990', 
+                period: 3, 
+                group: 1, 
+                category: 'Alkali Metal', 
+                electronConfiguration: '[Ne] 3s¹',
+                discovery: {
+                    discoverer: 'Humphry Davy',
+                    year: 1807,
+                    country: 'England',
+                    story: 'First isolated by electrolysis of molten sodium hydroxide using a voltaic pile. Named from the English word "soda".'
+                },
+                history: 'The symbol Na comes from Latin "natrium". Sodium compounds like salt (NaCl) and soda ash (Na₂CO₃) have been used since ancient times.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of molten sodium chloride (Downs process).',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Silvery-white',
+                    odor: 'Odorless',
+                    density: '0.968 g/cm³',
+                    meltingPoint: '97.7°C',
+                    boilingPoint: '883°C',
+                    solubility: 'Reacts violently with water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Highly reactive, reacts violently with water to form sodium hydroxide and hydrogen',
+                    oxidationStates: '+1',
+                    electronegativity: '0.93',
+                    ionizationEnergy: '495.8 kJ/mol',
+                    commonCompounds: 'Sodium chloride (NaCl), sodium hydroxide (NaOH), sodium carbonate (Na₂CO₃), sodium bicarbonate (NaHCO₃)'
+                },
+                uses: '• Table salt (NaCl)\n• Street lights (sodium vapor lamps)\n• Soap production\n• Sodium coolant in nuclear reactors\n• Reducing agent in metal extraction\n• De-icing roads',
+                isotopes: 'Sodium-23 (100%)',
+                funFact: 'Sodium explodes violently when it comes into contact with water. It is essential for nerve function in animals (sodium-potassium pump).'
+            },
+            { 
+                id: 12, 
+                symbol: 'Mg', 
+                name: 'Magnesium', 
+                atomicNumber: 12, 
+                atomicMass: '24.305', 
+                period: 3, 
+                group: 2, 
+                category: 'Alkaline Earth Metal', 
+                electronConfiguration: '[Ne] 3s²',
+                discovery: {
+                    discoverer: 'Humphry Davy',
+                    year: 1808,
+                    country: 'England',
+                    story: 'Davy isolated impure magnesium by electrolysis of a mixture of magnesia and mercuric oxide, then distilling off the mercury.'
+                },
+                history: 'Named after Magnesia, a district in Greece where magnesium compounds were found. Commercial production began in Germany in 1886.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of molten magnesium chloride or by the Pidgeon process (thermal reduction of oxide).',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Shiny gray',
+                    odor: 'Odorless',
+                    density: '1.738 g/cm³',
+                    meltingPoint: '650°C',
+                    boilingPoint: '1090°C',
+                    solubility: 'Reacts slowly with water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Burns with brilliant white flame, reacts with acids to produce hydrogen',
+                    oxidationStates: '+2',
+                    electronegativity: '1.31',
+                    ionizationEnergy: '737.7 kJ/mol',
+                    commonCompounds: 'Magnesium oxide (MgO), magnesium hydroxide (Mg(OH)₂), magnesium sulfate (MgSO₄ - Epsom salts)'
+                },
+                uses: '• Lightweight alloys (aircraft, cars)\n• Fireworks and flares\n• Camera flash bulbs\n• Desulfurization of steel\n• Dietary supplements\n• Refractory materials',
+                isotopes: 'Magnesium-24 (79.0%), Magnesium-25 (10.0%), Magnesium-26 (11.0%)',
+                funFact: 'Magnesium ions are essential for all living cells and are involved in over 300 enzymatic reactions. Chlorophyll contains magnesium at its center.'
+            },
+            { 
+                id: 13, 
+                symbol: 'Al', 
+                name: 'Aluminum', 
+                atomicNumber: 13, 
+                atomicMass: '26.982', 
+                period: 3, 
+                group: 13, 
+                category: 'Post-transition Metal', 
+                electronConfiguration: '[Ne] 3s² 3p¹',
+                discovery: {
+                    discoverer: 'Hans Christian Ørsted',
+                    year: 1824,
+                    country: 'Denmark',
+                    story: 'First isolated by reacting aluminum chloride with potassium amalgam. Friedrich Wöhler later improved the process in 1827.'
+                },
+                history: 'Once considered a precious metal (Napoleon III served meals on aluminum plates for honored guests). The Hall-Héroult process (1886) made it affordable.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of aluminum oxide dissolved in molten cryolite (Hall-Héroult process).',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Silvery-white',
+                    odor: 'Odorless',
+                    density: '2.70 g/cm³',
+                    meltingPoint: '660.3°C',
+                    boilingPoint: '2470°C',
+                    solubility: 'Insoluble in water, soluble in acids and bases'
+                },
+                chemicalProperties: {
+                    reactivity: 'Forms a protective oxide layer, reacts with hydrochloric acid',
+                    oxidationStates: '+3',
+                    electronegativity: '1.61',
+                    ionizationEnergy: '577.5 kJ/mol',
+                    commonCompounds: 'Aluminum oxide (Al₂O₃), aluminum sulfate (Al₂(SO₄)₃), alum (KAl(SO₄)₂·12H₂O)'
+                },
+                uses: '• Construction and transportation\n• Food packaging (foil, cans)\n• Electrical transmission lines\n• Aircraft parts\n• Consumer electronics\n• Mirrors (aluminized coating)',
+                isotopes: 'Aluminum-27 (100%)',
+                funFact: 'Aluminum is the most abundant metal in Earth\'s crust (8% by weight). It was once so rare that the cap of the Washington Monument was made of aluminum.'
+            },
+            { 
+                id: 14, 
+                symbol: 'Si', 
+                name: 'Silicon', 
+                atomicNumber: 14, 
+                atomicMass: '28.085', 
+                period: 3, 
+                group: 14, 
+                category: 'Metalloid', 
+                electronConfiguration: '[Ne] 3s² 3p²',
+                discovery: {
+                    discoverer: 'Jöns Jacob Berzelius',
+                    year: 1823,
+                    country: 'Sweden',
+                    story: 'Berzelius heated potassium with silicon tetrafluoride and obtained amorphous silicon. He purified it by washing away the potassium compounds.'
+                },
+                history: 'Named from Latin "silex" meaning flint. Crystalline silicon was first produced by Henri Sainte-Claire Deville in 1854.',
+                laboratoryPreparation: 'Produced commercially by reducing quartz sand with carbon in an electric furnace.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Gray with metallic luster',
+                    odor: 'Odorless',
+                    density: '2.33 g/cm³',
+                    meltingPoint: '1414°C',
+                    boilingPoint: '3265°C',
+                    solubility: 'Insoluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Forms silicon dioxide and silicates, reacts with halogens',
+                    oxidationStates: '-4, +2, +4',
+                    electronegativity: '1.90',
+                    ionizationEnergy: '786.5 kJ/mol',
+                    commonCompounds: 'Silicon dioxide (SiO₂ - sand), silicones, silicon carbide (SiC - carborundum)'
+                },
+                uses: '• Computer chips and semiconductors\n• Solar cells\n• Glass and ceramics\n• Silicone lubricants and sealants\n• Construction materials\n• Alloys (ferrosilicon)',
+                isotopes: 'Silicon-28 (92.2%), Silicon-29 (4.7%), Silicon-30 (3.1%)',
+                funFact: 'Silicon is the second most abundant element in Earth\'s crust after oxygen. Silicon Valley is named after this element, the basis of the computer industry.'
+            },
+            { 
+                id: 15, 
+                symbol: 'P', 
+                name: 'Phosphorus', 
+                atomicNumber: 15, 
+                atomicMass: '30.974', 
+                period: 3, 
+                group: 15, 
+                category: 'Nonmetal', 
+                electronConfiguration: '[Ne] 3s² 3p³',
+                discovery: {
+                    discoverer: 'Hennig Brand',
+                    year: 1669,
+                    country: 'Germany',
+                    story: 'Brand accidentally discovered phosphorus while trying to make gold from urine. He evaporated urine and heated the residue, producing a white material that glowed in the dark.'
+                },
+                history: 'The name comes from Greek "phosphoros" meaning "light-bringer" due to its glow. It was the first element discovered since ancient times.',
+                laboratoryPreparation: 'Produced commercially by heating phosphate rock with carbon and silica in an electric furnace.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'White, red, or black',
+                    odor: 'Garlic-like (white)',
+                    density: '1.82 g/cm³ (white), 2.34 g/cm³ (red)',
+                    meltingPoint: '44.1°C (white), 597°C (red)',
+                    boilingPoint: '280°C (white), 431°C (red sublimation)',
+                    solubility: 'Insoluble in water, soluble in carbon disulfide (white)'
+                },
+                chemicalProperties: {
+                    reactivity: 'White phosphorus ignites spontaneously in air, red phosphorus is stable',
+                    oxidationStates: '-3, +3, +5',
+                    electronegativity: '2.19',
+                    ionizationEnergy: '1011.8 kJ/mol',
+                    commonCompounds: 'Phosphoric acid (H₃PO₄), phosphates (PO₄³⁻), phosphine (PH₃)'
+                },
+                uses: '• Fertilizers (phosphates)\n• Detergents\n• Matches (red phosphorus)\n• Steel production\n• Fireworks\n• Incendiary weapons',
+                isotopes: 'Phosphorus-31 (100%)',
+                funFact: 'Phosphorus is essential for life and is a component of DNA, RNA, and ATP. White phosphorus glows in the dark due to chemiluminescence.'
+            },
+            { 
+                id: 16, 
+                symbol: 'S', 
+                name: 'Sulfur', 
+                atomicNumber: 16, 
+                atomicMass: '32.06', 
+                period: 3, 
+                group: 16, 
+                category: 'Nonmetal', 
+                electronConfiguration: '[Ne] 3s² 3p⁴',
+                discovery: {
+                    discoverer: 'Ancient',
+                    year: 'Prehistoric',
+                    country: 'Multiple civilizations',
+                    story: 'Known since ancient times. Mentioned in the Bible as "brimstone". Used by Egyptians for bleaching linen and by Greeks for fumigation.'
+                },
+                history: 'The name comes from Latin "sulfur". Antoine Lavoisier recognized it as an element in 1777.',
+                laboratoryPreparation: 'Mined from underground deposits using the Frasch process (melting with superheated water).',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Bright yellow',
+                    odor: 'Odorless (pure), rotten eggs (compounds)',
+                    density: '2.07 g/cm³',
+                    meltingPoint: '115.2°C',
+                    boilingPoint: '444.6°C',
+                    solubility: 'Insoluble in water, soluble in carbon disulfide'
+                },
+                chemicalProperties: {
+                    reactivity: 'Forms sulfides and sulfates, burns with blue flame producing SO₂',
+                    oxidationStates: '-2, 0, +2, +4, +6',
+                    electronegativity: '2.58',
+                    ionizationEnergy: '999.6 kJ/mol',
+                    commonCompounds: 'Hydrogen sulfide (H₂S), sulfur dioxide (SO₂), sulfuric acid (H₂SO₄), pyrite (FeS₂)'
+                },
+                uses: '• Sulfuric acid production\n• Fertilizers\n• Rubber vulcanization\n• Fungicides and pesticides\n• Paper manufacturing\n• Gunpowder',
+                isotopes: 'Sulfur-32 (94.9%), Sulfur-33 (0.76%), Sulfur-34 (4.3%), Sulfur-36 (0.02%)',
+                funFact: 'Sulfur compounds are responsible for the smell of rotten eggs (H₂S) and the distinctive odor of skunk spray. It is also found in hot springs and volcanic regions.'
+            },
+            { 
+                id: 17, 
+                symbol: 'Cl', 
+                name: 'Chlorine', 
+                atomicNumber: 17, 
+                atomicMass: '35.45', 
+                period: 3, 
+                group: 17, 
+                category: 'Halogen', 
+                electronConfiguration: '[Ne] 3s² 3p⁵',
+                discovery: {
+                    discoverer: 'Carl Wilhelm Scheele',
+                    year: 1774,
+                    country: 'Sweden',
+                    story: 'Scheele produced chlorine by reacting hydrochloric acid with manganese dioxide, but thought it contained oxygen. Humphry Davy named it in 1810.'
+                },
+                history: 'The name comes from Greek "chloros" meaning green-yellow. First used as a bleach and disinfectant in the late 18th century.',
+                laboratoryPreparation: 'Prepared by electrolysis of sodium chloride solution (chlor-alkali process) or by reacting hydrochloric acid with manganese dioxide.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Greenish-yellow',
+                    odor: 'Pungent, choking',
+                    density: '3.214 g/L',
+                    meltingPoint: '-101.5°C',
+                    boilingPoint: '-34.0°C',
+                    solubility: 'Moderately soluble in water (forms chlorine water)'
+                },
+                chemicalProperties: {
+                    reactivity: 'Strong oxidizing agent, reacts with most elements, forms chlorides',
+                    oxidationStates: '-1, 0, +1, +3, +5, +7',
+                    electronegativity: '3.16',
+                    ionizationEnergy: '1251.2 kJ/mol',
+                    commonCompounds: 'Sodium chloride (NaCl), hydrochloric acid (HCl), bleach (NaClO), PVC (C₂H₃Cl)'
+                },
+                uses: '• Water purification (disinfection)\n• Bleaching agent\n• PVC production\n• Solvents and degreasers\n• Pharmaceuticals\n• Chemical warfare agent (WWI)',
+                isotopes: 'Chlorine-35 (75.8%), Chlorine-37 (24.2%)',
+                funFact: 'Chlorine was the first chemical weapon used in World War I. It is also responsible for the characteristic smell of swimming pools (as chloramines).'
+            },
+            { 
+                id: 18, 
+                symbol: 'Ar', 
+                name: 'Argon', 
+                atomicNumber: 18, 
+                atomicMass: '39.948', 
+                period: 3, 
+                group: 18, 
+                category: 'Noble Gas', 
+                electronConfiguration: '[Ne] 3s² 3p⁶',
+                discovery: {
+                    discoverer: 'Lord Rayleigh and William Ramsay',
+                    year: 1894,
+                    country: 'England',
+                    story: 'Discovered when Rayleigh found nitrogen from air was denser than nitrogen from chemical sources. Ramsay removed all known gases from air and found a residue.'
+                },
+                history: 'Named from Greek "argos" meaning "lazy" or "inactive" due to its inertness. It was the first noble gas discovered on Earth.',
+                laboratoryPreparation: 'Obtained commercially by fractional distillation of liquid air.',
+                physicalProperties: {
+                    state: 'Gas at room temperature',
+                    color: 'Colorless',
+                    odor: 'Odorless',
+                    density: '1.784 g/L',
+                    meltingPoint: '-189.3°C',
+                    boilingPoint: '-185.8°C',
+                    solubility: 'Slightly soluble in water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Completely inert - no known stable compounds',
+                    oxidationStates: '0',
+                    electronegativity: 'No value',
+                    ionizationEnergy: '1520.6 kJ/mol',
+                    commonCompounds: 'None under normal conditions'
+                },
+                uses: '• Inert gas shield for welding\n• Light bulb filling (prevents filament oxidation)\n• Double-pane windows (insulation)\n• Geiger counter filling\n• Laser medium\n• Preserving historical documents',
+                isotopes: 'Argon-36 (0.34%), Argon-38 (0.06%), Argon-40 (99.60%)',
+                funFact: 'Argon is the third most abundant gas in Earth\'s atmosphere (0.93%) after nitrogen and oxygen. It is produced naturally by radioactive decay of potassium-40.'
+            },
+            { 
+                id: 19, 
+                symbol: 'K', 
+                name: 'Potassium', 
+                atomicNumber: 19, 
+                atomicMass: '39.098', 
+                period: 4, 
+                group: 1, 
+                category: 'Alkali Metal', 
+                electronConfiguration: '[Ar] 4s¹',
+                discovery: {
+                    discoverer: 'Humphry Davy',
+                    year: 1807,
+                    country: 'England',
+                    story: 'First isolated by electrolysis of molten potassium hydroxide (caustic potash). Named from the English word "potash".'
+                },
+                history: 'The symbol K comes from Latin "kalium". Potassium compounds like potash (K₂CO₃) have been used since ancient times for soap and glass making.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of molten potassium chloride or by reacting sodium with molten potassium chloride.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Silvery-white',
+                    odor: 'Odorless',
+                    density: '0.89 g/cm³',
+                    meltingPoint: '63.5°C',
+                    boilingPoint: '759°C',
+                    solubility: 'Reacts violently with water'
+                },
+                chemicalProperties: {
+                    reactivity: 'Extremely reactive, reacts violently with water producing potassium hydroxide and hydrogen (ignites spontaneously)',
+                    oxidationStates: '+1',
+                    electronegativity: '0.82',
+                    ionizationEnergy: '418.8 kJ/mol',
+                    commonCompounds: 'Potassium chloride (KCl), potassium hydroxide (KOH), potassium nitrate (KNO₃ - saltpeter)'
+                },
+                uses: '• Fertilizers (potassium compounds)\n• Soap production\n• Glass manufacturing\n• Salt substitute\n• Gunpowder (saltpeter)\n• Cardiac arrest drug (potassium chloride)',
+                isotopes: 'Potassium-39 (93.3%), Potassium-40 (0.01%, radioactive), Potassium-41 (6.7%)',
+                funFact: 'Potassium is essential for nerve function and muscle contraction. The radioactive potassium-40 in our bodies gives us about 4,000 radioactive decays per second!'
+            },
+            { 
+                id: 20, 
+                symbol: 'Ca', 
+                name: 'Calcium', 
+                atomicNumber: 20, 
+                atomicMass: '40.078', 
+                period: 4, 
+                group: 2, 
+                category: 'Alkaline Earth Metal', 
+                electronConfiguration: '[Ar] 4s²',
+                discovery: {
+                    discoverer: 'Humphry Davy',
+                    year: 1808,
+                    country: 'England',
+                    story: 'Davy isolated calcium by electrolysis of a mixture of lime (calcium oxide) and mercuric oxide, then distilling off the mercury.'
+                },
+                history: 'The name comes from Latin "calx" meaning lime. Calcium compounds like limestone and gypsum have been used in construction for thousands of years.',
+                laboratoryPreparation: 'Produced commercially by electrolysis of molten calcium chloride or by reducing lime with aluminum in a vacuum.',
+                physicalProperties: {
+                    state: 'Solid at room temperature',
+                    color: 'Dull gray, silvery when fresh',
+                    odor: 'Odorless',
+                    density: '1.55 g/cm³',
+                    meltingPoint: '842°C',
+                    boilingPoint: '1484°C',
+                    solubility: 'Reacts with water to form calcium hydroxide'
+                },
+                chemicalProperties: {
+                    reactivity: 'Reacts with water and acids, forms a white oxide layer in air',
+                    oxidationStates: '+2',
+                    electronegativity: '1.00',
+                    ionizationEnergy: '589.8 kJ/mol',
+                    commonCompounds: 'Calcium carbonate (CaCO₃ - limestone), calcium oxide (CaO - quicklime), calcium sulfate (CaSO₄ - gypsum)'
+                },
+                uses: '• Cement and concrete\n• Dietary supplements\n• Cheese production\n• Steel desulfurization\n• Water treatment\n• Chalk and blackboard chalk',
+                isotopes: 'Calcium-40 (96.9%), Calcium-42 (0.6%), Calcium-43 (0.1%), Calcium-44 (2.1%), Calcium-46 (0.004%), Calcium-48 (0.2%)',
+                funFact: 'Calcium is the most abundant mineral in the human body (about 1 kg in adults) and is essential for strong bones and teeth, nerve transmission, and muscle contraction.'
+            }
+        ];
+
+        // Category colors mapping
+        const categoryColors = {
+            'Nonmetal': 'nonmetal',
+            'Noble Gas': 'noble-gas',
+            'Alkali Metal': 'alkali-metal',
+            'Alkaline Earth Metal': 'alkaline-earth',
+            'Metalloid': 'metalloid',
+            'Halogen': 'halogen',
+            'Post-transition Metal': 'post-transition'
+        };
+
+        // Unique categories for legend
+        const uniqueCategories = [...new Set(elements.map(e => e.category))];
+
+        // Quiz state
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizAnswers = {};
+        let quizTimer = null;
+        let timeLeft = 300; // 5 minutes
+        let quizElementId = null;
+
+        // Initialize the app
+        window.onload = function() {
+            renderPeriodicTable();
+            renderLegend();
+            showHome();
+        };
+
+        // Navigation functions
+        window.showHome = function() {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector('.nav-tab').classList.add('active');
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('elementDetailView').classList.add('hidden');
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('quizResultView').classList.add('hidden');
+        };
+
+        window.showQuiz = function(elementId = null) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab')[1].classList.add('active');
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('elementDetailView').classList.add('hidden');
+            document.getElementById('quizView').classList.remove('hidden');
+            document.getElementById('quizResultView').classList.add('hidden');
+            
+            quizElementId = elementId;
+            startNewQuiz(elementId);
+        };
+
+        window.showElementDetail = function(elementId) {
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('elementDetailView').classList.remove('hidden');
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('quizResultView').classList.add('hidden');
+            renderElementDetail(elementId);
+        };
+
+        window.goBack = function() {
+            showHome();
+        };
+
+        // Render periodic table grid
+        function renderPeriodicTable() {
+            const container = document.getElementById('periodicTable');
+            
+            // Group headers
+            let html = '<div class="table-header">';
+            for (let g = 1; g <= 18; g++) {
+                html += `<div class="group-label">${g}</div>`;
+            }
+            html += '</div>';
+
+            // Rows for periods 1-4 (no period labels)
+            for (let period = 1; period <= 4; period++) {
+                html += '<div class="table-row">';
+                
+                for (let group = 1; group <= 18; group++) {
+                    const element = elements.find(e => e.period === period && e.group === group);
+                    
+                    if (element) {
+                        const categoryClass = categoryColors[element.category] || '';
+                        html += `
+                            <div class="element-cell ${categoryClass}" onclick="showElementDetail(${element.id})">
+                                <span class="element-symbol">${element.symbol}</span>
+                                <span class="element-number">${element.atomicNumber}</span>
+                            </div>
+                        `;
+                    } else {
+                        html += '<div class="element-cell empty"></div>';
+                    }
+                }
+                
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Render legend
+        function renderLegend() {
+            const legend = document.getElementById('legend');
+            let html = '';
+            
+            uniqueCategories.forEach(category => {
+                const categoryClass = categoryColors[category] || '';
+                html += `
+                    <div class="legend-item">
+                        <div class="legend-color ${categoryClass}"></div>
+                        <span class="legend-text">${category}</span>
+                    </div>
+                `;
+            });
+            
+            legend.innerHTML = html;
+        }
+
+        // Render element detail with comprehensive information
+        function renderElementDetail(elementId) {
+            const element = elements.find(e => e.id === elementId);
+            if (!element) return;
+
+            const categoryClass = categoryColors[element.category] || '';
+            
+            // Format physical properties
+            const physicalProps = element.physicalProperties;
+            const chemicalProps = element.chemicalProperties;
+            
+            const html = `
+                <button class="back-button" onclick="goBack()">
+                    <span>←</span>
+                    <span>Back to Periodic Table</span>
+                </button>
+                <div class="element-detail">
+                    <div class="detail-header ${categoryClass}">
+                        <div class="detail-symbol">${element.symbol}</div>
+                        <div class="detail-name">${element.name}</div>
+                        <div class="detail-category-badge">${element.category}</div>
+                    </div>
+                    <div class="detail-content">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Atomic Number</div>
+                                <div class="info-value">${element.atomicNumber}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Atomic Mass</div>
+                                <div class="info-value">${element.atomicMass}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Period</div>
+                                <div class="info-value">${element.period}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Group</div>
+                                <div class="info-value">${element.group}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Electron Config</div>
+                                <div class="info-value">${element.electronConfiguration}</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Discovery & History</div>
+                            <div class="detail-section-content">
+                                <strong>Discoverer:</strong> ${element.discovery.discoverer} (${element.discovery.year}, ${element.discovery.country})<br><br>
+                                <strong>Discovery Story:</strong> ${element.discovery.story}<br><br>
+                                <strong>Historical Background:</strong> ${element.history}
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Laboratory Preparation</div>
+                            <div class="detail-section-content">${element.laboratoryPreparation}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Physical Properties</div>
+                            <div class="property-grid">
+                                <div class="property-item">
+                                    <div class="property-label">State at Room Temp</div>
+                                    <div class="property-value">${physicalProps.state}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Color</div>
+                                    <div class="property-value">${physicalProps.color}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Odor</div>
+                                    <div class="property-value">${physicalProps.odor}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Density</div>
+                                    <div class="property-value">${physicalProps.density}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Melting Point</div>
+                                    <div class="property-value">${physicalProps.meltingPoint}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Boiling Point</div>
+                                    <div class="property-value">${physicalProps.boilingPoint}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Solubility</div>
+                                    <div class="property-value">${physicalProps.solubility}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Chemical Properties</div>
+                            <div class="property-grid">
+                                <div class="property-item">
+                                    <div class="property-label">Reactivity</div>
+                                    <div class="property-value">${chemicalProps.reactivity}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Oxidation States</div>
+                                    <div class="property-value">${chemicalProps.oxidationStates}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Electronegativity</div>
+                                    <div class="property-value">${chemicalProps.electronegativity}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Ionization Energy</div>
+                                    <div class="property-value">${chemicalProps.ionizationEnergy}</div>
+                                </div>
+                                <div class="property-item">
+                                    <div class="property-label">Common Compounds</div>
+                                    <div class="property-value">${chemicalProps.commonCompounds}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Uses & Applications</div>
+                            <div class="detail-section-content">${element.uses.replace(/\n/g, '<br>')}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Isotopes</div>
+                            <div class="detail-section-content">${element.isotopes}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-section-title">Interesting Facts</div>
+                            <div class="detail-section-content">${element.funFact}</div>
+                        </div>
+
+                        <button class="practice-button" onclick="showPracticeQuiz(${element.id})">
+                            Practice Questions for ${element.name}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('elementDetailView').innerHTML = html;
+        }
+
+        // Practice quiz function
+        window.showPracticeQuiz = function(elementId) {
+            // Clear existing timer
+            if (quizTimer) {
+                clearInterval(quizTimer);
+            }
+
+            // Reset state
+            quizElementId = elementId;
+            quizQuestions = generateQuizQuestions(5, elementId); // 5 questions for practice
+            currentQuizIndex = 0;
+            quizAnswers = {};
+            timeLeft = 180; // 3 minutes for practice
+
+            // Switch to quiz view
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab')[1].classList.add('active');
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('elementDetailView').classList.add('hidden');
+            document.getElementById('quizView').classList.remove('hidden');
+            document.getElementById('quizResultView').classList.add('hidden');
+
+            // Start timer
+            if (quizTimer) clearInterval(quizTimer);
+            quizTimer = setInterval(updateTimer, 1000);
+
+            // Render quiz
+            renderQuiz();
+        };
+
+        // Quiz functions
+        function startNewQuiz(elementId = null) {
+            // Clear existing timer
+            if (quizTimer) {
+                clearInterval(quizTimer);
+            }
+
+            // Reset state
+            quizQuestions = generateQuizQuestions(10, elementId);
+            currentQuizIndex = 0;
+            quizAnswers = {};
+            timeLeft = 300; // 5 minutes
+
+            // Start timer
+            quizTimer = setInterval(updateTimer, 1000);
+
+            // Render quiz
+            renderQuiz();
+        }
+
+        function generateQuizQuestions(count = 10, specificElementId = null) {
+            const questions = [];
+            const elementPool = specificElementId 
+                ? [elements.find(e => e.id === specificElementId)]
+                : elements;
+
+            const questionTypes = [
+                'symbol', 'name', 'atomicNumber', 'category', 'period', 'group', 'atomicMass', 'discovery', 'uses'
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const element = elementPool[Math.floor(Math.random() * elementPool.length)];
+                const questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+                
+                let question = {};
+                let correctAnswer;
+                let options = [];
+
+                switch (questionType) {
+                    case 'symbol':
+                        question.text = `What is the chemical symbol for ${element.name}?`;
+                        correctAnswer = element.symbol;
+                        options = generateOptions('symbol', element.symbol, elementPool);
+                        break;
+                    case 'name':
+                        question.text = `Which element has the symbol ${element.symbol}?`;
+                        correctAnswer = element.name;
+                        options = generateOptions('name', element.name, elementPool);
+                        break;
+                    case 'atomicNumber':
+                        question.text = `What is the atomic number of ${element.name}?`;
+                        correctAnswer = element.atomicNumber.toString();
+                        options = generateOptions('atomicNumber', element.atomicNumber.toString(), elementPool);
+                        break;
+                    case 'category':
+                        question.text = `What category does ${element.name} belong to?`;
+                        correctAnswer = element.category;
+                        options = generateOptions('category', element.category, elementPool);
+                        break;
+                    case 'period':
+                        question.text = `Which period is ${element.name} in?`;
+                        correctAnswer = element.period.toString();
+                        options = generateOptions('period', element.period.toString(), elementPool);
+                        break;
+                    case 'group':
+                        question.text = `Which group is ${element.name} in?`;
+                        correctAnswer = element.group.toString();
+                        options = generateOptions('group', element.group.toString(), elementPool);
+                        break;
+                    case 'atomicMass':
+                        question.text = `What is the approximate atomic mass of ${element.name}?`;
+                        correctAnswer = element.atomicMass;
+                        options = generateOptions('atomicMass', element.atomicMass, elementPool);
+                        break;
+                    case 'discovery':
+                        question.text = `Who discovered ${element.name}?`;
+                        correctAnswer = element.discovery.discoverer;
+                        options = generateOptions('discovery', element.discovery.discoverer, elementPool);
+                        break;
+                    case 'uses':
+                        const usesArray = element.uses.split('\n').map(u => u.replace('• ', ''));
+                        const randomUse = usesArray[Math.floor(Math.random() * usesArray.length)];
+                        question.text = `Which of these is a common use of ${element.name}?`;
+                        correctAnswer = randomUse;
+                        options = generateOptions('uses', randomUse, elementPool);
+                        break;
+                }
+
+                questions.push({
+                    id: i,
+                    question: question.text,
+                    options: shuffleArray(options),
+                    correctAnswer,
+                    elementName: element.name
+                });
+            }
+
+            return shuffleArray(questions);
+        }
+
+        function generateOptions(field, correctValue, elementPool) {
+            const options = [correctValue];
+            
+            while (options.length < 4) {
+                const randomElement = elementPool[Math.floor(Math.random() * elementPool.length)];
+                let optionValue;
+                
+                switch (field) {
+                    case 'symbol':
+                        optionValue = randomElement.symbol;
+                        break;
+                    case 'name':
+                        optionValue = randomElement.name;
+                        break;
+                    case 'atomicNumber':
+                        optionValue = randomElement.atomicNumber.toString();
+                        break;
+                    case 'category':
+                        optionValue = randomElement.category;
+                        break;
+                    case 'period':
+                        optionValue = randomElement.period.toString();
+                        break;
+                    case 'group':
+                        optionValue = randomElement.group.toString();
+                        break;
+                    case 'atomicMass':
+                        optionValue = randomElement.atomicMass;
+                        break;
+                    case 'discovery':
+                        optionValue = randomElement.discovery.discoverer;
+                        break;
+                    case 'uses':
+                        const usesArray = randomElement.uses.split('\n').map(u => u.replace('• ', ''));
+                        optionValue = usesArray[Math.floor(Math.random() * usesArray.length)];
+                        break;
+                    default:
+                        optionValue = randomElement.name;
+                }
+                
+                if (!options.includes(optionValue)) {
+                    options.push(optionValue);
+                }
+            }
+            
+            return options;
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(quizTimer);
+                submitQuiz();
+                return;
+            }
+            
+            timeLeft--;
+            const timerElement = document.getElementById('quizTimer');
+            if (timerElement) {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function renderQuiz() {
+            if (!quizQuestions.length) return;
+
+            const currentQuestion = quizQuestions[currentQuizIndex];
+            const progress = ((currentQuizIndex + 1) / quizQuestions.length) * 100;
+
+            let optionsHtml = '';
+            currentQuestion.options.forEach(option => {
+                const isSelected = quizAnswers[currentQuizIndex] === option;
+                optionsHtml += `
+                    <button class="option ${isSelected ? 'selected' : ''}" 
+                            onclick="selectAnswer(${currentQuizIndex}, '${option.replace(/'/g, "\\'")}')">
+                        ${option}
+                    </button>
+                `;
+            });
+
+            // Question palette
+            let paletteHtml = '';
+            quizQuestions.forEach((_, index) => {
+                const isCurrent = index === currentQuizIndex;
+                const isAnswered = quizAnswers[index] !== undefined;
+                paletteHtml += `
+                    <div class="palette-item ${isCurrent ? 'current' : ''} ${isAnswered ? 'answered' : ''}"
+                         onclick="goToQuestion(${index})">
+                        ${index + 1}
+                    </div>
+                `;
+            });
+
+            const html = `
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="quiz-info">
+                            <span class="question-count">Question ${currentQuizIndex + 1}/${quizQuestions.length}</span>
+                            <div class="timer">
+                                <span>⏱️</span>
+                                <span id="quizTimer">${Math.floor(timeLeft/60)}:${(timeLeft%60).toString().padStart(2, '0')}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">${currentQuestion.question}</div>
+                        <div class="options-grid">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+
+                    <div class="quiz-navigation">
+                        <button class="nav-btn prev" onclick="previousQuestion()" ${currentQuizIndex === 0 ? 'disabled' : ''}>
+                            Previous
+                        </button>
+                        ${currentQuizIndex === quizQuestions.length - 1 
+                            ? '<button class="submit-btn" onclick="submitQuiz()">Submit Quiz</button>'
+                            : '<button class="nav-btn next" onclick="nextQuestion()">Next</button>'
+                        }
+                    </div>
+
+                    <div class="question-palette">
+                        <div class="palette-title">Question Palette</div>
+                        <div class="palette-grid">
+                            ${paletteHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('quizView').innerHTML = html;
+        }
+
+        window.selectAnswer = function(questionIndex, answer) {
+            quizAnswers[questionIndex] = answer;
+            renderQuiz();
+        };
+
+        window.nextQuestion = function() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                renderQuiz();
+            }
+        };
+
+        window.previousQuestion = function() {
+            if (currentQuizIndex > 0) {
+                currentQuizIndex--;
+                renderQuiz();
+            }
+        };
+
+        window.goToQuestion = function(index) {
+            currentQuizIndex = index;
+            renderQuiz();
+        };
+
+        window.submitQuiz = function() {
+            if (quizTimer) {
+                clearInterval(quizTimer);
+            }
+            
+            // Calculate score
+            let score = 0;
+            quizQuestions.forEach((question, index) => {
+                if (quizAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+            });
+
+            // Show results
+            renderQuizResults(score, quizQuestions.length);
+        };
+
+        function renderQuizResults(score, totalQuestions) {
+            const percentage = Math.round((score / totalQuestions) * 100);
+            let resultColor, resultMessage;
+
+            if (percentage >= 90) {
+                resultColor = '#4caf50';
+                resultMessage = 'Excellent!';
+            } else if (percentage >= 70) {
+                resultColor = '#2196f3';
+                resultMessage = 'Good job!';
+            } else if (percentage >= 50) {
+                resultColor = '#ff9800';
+                resultMessage = 'Keep practicing!';
+            } else {
+                resultColor = '#f44336';
+                resultMessage = 'Need more practice!';
+            }
+
+            // Generate review items
+            let reviewHtml = '';
+            quizQuestions.forEach((question, index) => {
+                const isCorrect = quizAnswers[index] === question.correctAnswer;
+                reviewHtml += `
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span>${isCorrect ? '✅' : '❌'}</span>
+                            <span class="review-question">Q${index + 1}: ${question.question}</span>
+                        </div>
+                        <div class="review-answers">
+                            <div class="your-answer">Your answer: ${quizAnswers[index] || 'Not answered'}</div>
+                            ${!isCorrect ? `<div class="correct-answer">Correct answer: ${question.correctAnswer}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const html = `
+                <div class="result-card">
+                    <div class="score-circle" style="border-color: ${resultColor}">
+                        <span class="score-text" style="color: ${resultColor}">${score}/${totalQuestions}</span>
+                    </div>
+                    <div class="result-message" style="color: ${resultColor}">${resultMessage}</div>
+                    <div class="percentage">${percentage}% Correct</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="showQuiz(${quizElementId})">Try Again</button>
+                    <button class="action-btn" onclick="showHome()">Home</button>
+                </div>
+
+                <div class="review-section">
+                    <div class="review-title">Review Questions</div>
+                    ${reviewHtml}
+                </div>
+            `;
+
+            document.getElementById('quizResultView').innerHTML = html;
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('quizResultView').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
